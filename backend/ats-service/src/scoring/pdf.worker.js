@@ -1,0 +1,65 @@
+import { createRequire } from "module";
+
+// Polyfill for node.js environment(required for some pdf.js operations)
+global.DOMMatrix = class DOMMAtrix {
+  constructor () {
+    this.is2D = true;
+  }
+}
+
+const require = createRequire(import.meta.url);
+const pdfjsLib = require("pdfjs-dist/legacy/build/pdf.js");
+
+const cleanText = (text) => {
+  return text
+    .replace(/\n+/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/[•●▪►]/g, "")
+    .trim();
+}
+
+export default async function processPdf(buffer) {
+  try{
+    const data = new Uint8Array(buffer);
+
+    const loadingTask = pdfjsLib.getDocument({
+      data,
+      disableFontFace: true
+    });
+    
+    const pdf = await loadingTask.promise;
+
+    let fullText = "";
+    const extractedLinks = []; // array to store found links
+
+    for(let i = 1; i<=pdf.numPages; i++){
+      const page = await pdf.getPage(i);
+
+      // ---- 1. Get Text Content ----
+      const content = await page.getTextContent();
+      const pageText = content.items.map((item) => item.str).join(" ");
+      fullText += pageText+ " ";
+
+      // --- 2. Get Annotations (links) ---
+      const annotaions = await page.getAnnotations();
+      annotaions.forEach((annotaion) => {
+        // we look for subtype 'Link' and ensure it has a 'url' property
+        if(annotaion.subtype == 'Link' && annotaion.url){
+          extractedLinks.push({
+            page: i, // will be useful to know which page the link is on
+            url: annotaion.url
+          });
+        }
+      });
+    }
+
+    // 3. Return result including the links
+    return {
+      success: true,
+      text: cleanText(fullText),
+      links: extractedLinks
+    };
+  } catch(error){
+    return { success: false, error: error.message };
+  }
+}

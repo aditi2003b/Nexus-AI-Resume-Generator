@@ -1,0 +1,39 @@
+﻿# -------------------
+# ENV (all services)
+# -------------------
+.env
+.env.*
+**/.env
+**/.env.*
+
+# -------------------
+# DOCKER (all types)
+# -------------------
+docker-compose*
+Dockerfile*
+**/Dockerfile*
+
+# -------------------
+# NODE
+# -------------------
+node_modules/
+
+# -------------------
+# BUILD / GENERATED
+# -------------------
+dist/
+build/
+renders/
+
+# -------------------
+# LOGS
+# -------------------
+*.log
+
+# -------------------
+# OS / EDITOR
+# -------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

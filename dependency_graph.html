@@ -1,0 +1,179 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 100vh;
+                 background-color: #1e1e1e;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+             #config {
+                 float: left;
+                 width: 400px;
+                 height: 600px;
+             }
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+            <div id="config"></div>
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#4D96FF", "font": {"color": "white"}, "id": "ai-service/server.js", "label": "server.js", "shape": "dot", "title": "ai-service/server.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ai-service/src/routes/aiRoutes.js", "label": "aiRoutes.js", "shape": "dot", "title": "ai-service/src/routes/aiRoutes.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ai-service/src/middleware/requireInternal.js", "label": "requireInternal.js", "shape": "dot", "title": "ai-service/src/middleware/requireInternal.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "ats-service/server.js", "label": "server.js", "shape": "dot", "title": "ats-service/server.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ats-service/src/middleware/requireInternal.js", "label": "requireInternal.js", "shape": "dot", "title": "ats-service/src/middleware/requireInternal.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ats-service/src/routes/atsRoutes.js", "label": "atsRoutes.js", "shape": "dot", "title": "ats-service/src/routes/atsRoutes.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "auth-service/server.js", "label": "server.js", "shape": "dot", "title": "auth-service/server.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "auth-service/src/middlewares/requireInternal.js", "label": "requireInternal.js", "shape": "dot", "title": "auth-service/src/middlewares/requireInternal.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "auth-service/src/middlewares/security.js", "label": "security.js", "shape": "dot", "title": "auth-service/src/middlewares/security.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "auth-service/src/routes/authRoutes.js", "label": "authRoutes.js", "shape": "dot", "title": "auth-service/src/routes/authRoutes.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "gateway/server.js", "label": "server.js", "shape": "dot", "title": "gateway/server.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "gateway/src/routes/proxyRoutes.js", "label": "proxyRoutes.js", "shape": "dot", "title": "gateway/src/routes/proxyRoutes.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "interview-service/server.js", "label": "server.js", "shape": "dot", "title": "interview-service/server.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "interview-service/src/routes/interviewRoutes.js", "label": "interviewRoutes.js", "shape": "dot", "title": "interview-service/src/routes/interviewRoutes.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "latex-compiler/server.js", "label": "server.js", "shape": "dot", "title": "latex-compiler/server.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "latex-compiler/src/middleware/requireInternal.js", "label": "requireInternal.js", "shape": "dot", "title": "latex-compiler/src/middleware/requireInternal.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "latex-compiler/src/compileLatex.js", "label": "compileLatex.js", "shape": "dot", "title": "latex-compiler/src/compileLatex.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "payment-service/server.js", "label": "server.js", "shape": "dot", "title": "payment-service/server.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "payment-service/src/middleware/requireInternal.js", "label": "requireInternal.js", "shape": "dot", "title": "payment-service/src/middleware/requireInternal.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "payment-service/src/routes/paymentRoutes.js", "label": "paymentRoutes.js", "shape": "dot", "title": "payment-service/src/routes/paymentRoutes.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "resume-generator/server.js", "label": "server.js", "shape": "dot", "title": "resume-generator/server.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "resume-generator/src/middlewares/requireInternal.js", "label": "requireInternal.js", "shape": "dot", "title": "resume-generator/src/middlewares/requireInternal.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "resume-generator/src/middlewares/security.js", "label": "security.js", "shape": "dot", "title": "resume-generator/src/middlewares/security.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "resume-generator/src/routes/apiRoutes.js", "label": "apiRoutes.js", "shape": "dot", "title": "resume-generator/src/routes/apiRoutes.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "tests/integration/security.test.js", "label": "security.test.js", "shape": "dot", "title": "tests/integration/security.test.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "tests/unit/ai-json.test.js", "label": "ai-json.test.js", "shape": "dot", "title": "tests/unit/ai-json.test.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ai-service/src/utils/jsonHelper.js", "label": "jsonHelper.js", "shape": "dot", "title": "ai-service/src/utils/jsonHelper.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "tests/unit/ats-fallback.test.js", "label": "ats-fallback.test.js", "shape": "dot", "title": "tests/unit/ats-fallback.test.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ats-service/src/scoring/fallback.js", "label": "fallback.js", "shape": "dot", "title": "ats-service/src/scoring/fallback.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "tests/unit/features.test.js", "label": "features.test.js", "shape": "dot", "title": "tests/unit/features.test.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "resume-generator/src/utils/hashHelper.js", "label": "hashHelper.js", "shape": "dot", "title": "resume-generator/src/utils/hashHelper.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "resume-generator/src/controllers/resumeController.js", "label": "resumeController.js", "shape": "dot", "title": "resume-generator/src/controllers/resumeController.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "resume-generator/src/models/MasterProfile.js", "label": "MasterProfile.js", "shape": "dot", "title": "resume-generator/src/models/MasterProfile.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "resume-generator/src/models/ResumeVersion.js", "label": "ResumeVersion.js", "shape": "dot", "title": "resume-generator/src/models/ResumeVersion.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "resume-generator/src/services/aiService.js", "label": "aiService.js", "shape": "dot", "title": "resume-generator/src/services/aiService.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "resume-generator/src/services/latexService.js", "label": "latexService.js", "shape": "dot", "title": "resume-generator/src/services/latexService.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "resume-generator/src/middlewares/usageMiddleware.js", "label": "usageMiddleware.js", "shape": "dot", "title": "resume-generator/src/middlewares/usageMiddleware.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "resume-generator/src/models/User.js", "label": "User.js", "shape": "dot", "title": "resume-generator/src/models/User.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "resume-generator/src/middlewares/validate.js", "label": "validate.js", "shape": "dot", "title": "resume-generator/src/middlewares/validate.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "resume-generator/src/services/aiClient.js", "label": "aiClient.js", "shape": "dot", "title": "resume-generator/src/services/aiClient.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "payment-service/src/controllers/paymentController.js", "label": "paymentController.js", "shape": "dot", "title": "payment-service/src/controllers/paymentController.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "payment-service/src/models/User.js", "label": "User.js", "shape": "dot", "title": "payment-service/src/models/User.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "interview-service/src/controllers/sessionController.js", "label": "sessionController.js", "shape": "dot", "title": "interview-service/src/controllers/sessionController.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "interview-service/src/services/aiInterviewService.js", "label": "aiInterviewService.js", "shape": "dot", "title": "interview-service/src/services/aiInterviewService.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "interview-service/src/models/ResumeVersion.js", "label": "ResumeVersion.js", "shape": "dot", "title": "interview-service/src/models/ResumeVersion.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "interview-service/src/models/InterviewSession.js", "label": "InterviewSession.js", "shape": "dot", "title": "interview-service/src/models/InterviewSession.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "interview-service/src/middlewares/requireInternal.js", "label": "requireInternal.js", "shape": "dot", "title": "interview-service/src/middlewares/requireInternal.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "interview-service/src/services/aiClient.js", "label": "aiClient.js", "shape": "dot", "title": "interview-service/src/services/aiClient.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "gateway/src/middlewares/authMiddleware.js", "label": "authMiddleware.js", "shape": "dot", "title": "gateway/src/middlewares/authMiddleware.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "gateway/src/middlewares/rateLimiter.js", "label": "rateLimiter.js", "shape": "dot", "title": "gateway/src/middlewares/rateLimiter.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "gateway/src/middlewares/subscriptionMiddleware.js", "label": "subscriptionMiddleware.js", "shape": "dot", "title": "gateway/src/middlewares/subscriptionMiddleware.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "http-proxy-middleware", "label": "http-proxy-middleware", "shape": "dot", "title": "http-proxy-middleware"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "auth-service/src/controllers/authController.js", "label": "authController.js", "shape": "dot", "title": "auth-service/src/controllers/authController.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "auth-service/src/models/User.js", "label": "User.js", "shape": "dot", "title": "auth-service/src/models/User.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "ats-service/src/ai/aiClient.js", "label": "aiClient.js", "shape": "dot", "title": "ats-service/src/ai/aiClient.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "ats-service/src/controllers/atsController.js", "label": "atsController.js", "shape": "dot", "title": "ats-service/src/controllers/atsController.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ats-service/src/models/ATSResult.js", "label": "ATSResult.js", "shape": "dot", "title": "ats-service/src/models/ATSResult.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ats-service/src/scoring/workerClient.js", "label": "workerClient.js", "shape": "dot", "title": "ats-service/src/scoring/workerClient.js"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "ats-service/src/controllers/parserController.js", "label": "parserController.js", "shape": "dot", "title": "ats-service/src/controllers/parserController.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "multer", "label": "multer", "shape": "dot", "title": "multer"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "ats-service/src/scoring/pdf.worker.js", "label": "pdf.worker.js", "shape": "dot", "title": "ats-service/src/scoring/pdf.worker.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "pdfjs-dist/legacy/build/pdf.js", "label": "pdf.js", "shape": "dot", "title": "pdfjs-dist/legacy/build/pdf.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "module", "label": "module", "shape": "dot", "title": "module"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "ats-service/src/scoring/pdfProcessor.js", "label": "pdfProcessor.js", "shape": "dot", "title": "ats-service/src/scoring/pdfProcessor.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "piscina", "label": "piscina", "shape": "dot", "title": "piscina"}, {"color": "#4D96FF", "font": {"color": "white"}, "id": "ai-service/src/controllers/aiController.js", "label": "aiController.js", "shape": "dot", "title": "ai-service/src/controllers/aiController.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ai-service/src/prompts/registry.js", "label": "registry.js", "shape": "dot", "title": "ai-service/src/prompts/registry.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ai-service/src/utils/cache.js", "label": "cache.js", "shape": "dot", "title": "ai-service/src/utils/cache.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ai-service/src/providers/factory.js", "label": "factory.js", "shape": "dot", "title": "ai-service/src/providers/factory.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ai-service/src/providers/groqProvider.js", "label": "groqProvider.js", "shape": "dot", "title": "ai-service/src/providers/groqProvider.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "ai-service/src/providers/geminiProvider.js", "label": "geminiProvider.js", "shape": "dot", "title": "ai-service/src/providers/geminiProvider.js"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "@google/generative-ai", "label": "generative-ai", "shape": "dot", "title": "@google/generative-ai"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "groq-sdk", "label": "groq-sdk", "shape": "dot", "title": "groq-sdk"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "node-cache", "label": "node-cache", "shape": "dot", "title": "node-cache"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": "#444444", "from": "ai-service/server.js", "to": "ai-service/src/routes/aiRoutes.js"}, {"arrows": "to", "color": "#444444", "from": "ai-service/server.js", "to": "ai-service/src/middleware/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/server.js", "to": "ats-service/src/middleware/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/server.js", "to": "ats-service/src/routes/atsRoutes.js"}, {"arrows": "to", "color": "#444444", "from": "auth-service/server.js", "to": "auth-service/src/middlewares/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "auth-service/server.js", "to": "auth-service/src/middlewares/security.js"}, {"arrows": "to", "color": "#444444", "from": "auth-service/server.js", "to": "auth-service/src/routes/authRoutes.js"}, {"arrows": "to", "color": "#444444", "from": "gateway/server.js", "to": "gateway/src/routes/proxyRoutes.js"}, {"arrows": "to", "color": "#444444", "from": "interview-service/server.js", "to": "interview-service/src/routes/interviewRoutes.js"}, {"arrows": "to", "color": "#444444", "from": "latex-compiler/server.js", "to": "latex-compiler/src/middleware/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "latex-compiler/server.js", "to": "latex-compiler/src/compileLatex.js"}, {"arrows": "to", "color": "#444444", "from": "payment-service/server.js", "to": "payment-service/src/middleware/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "payment-service/server.js", "to": "payment-service/src/routes/paymentRoutes.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/server.js", "to": "resume-generator/src/middlewares/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/server.js", "to": "resume-generator/src/middlewares/security.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/server.js", "to": "resume-generator/src/routes/apiRoutes.js"}, {"arrows": "to", "color": "#444444", "from": "tests/integration/security.test.js", "to": "ai-service/src/middleware/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "tests/unit/ai-json.test.js", "to": "ai-service/src/utils/jsonHelper.js"}, {"arrows": "to", "color": "#444444", "from": "tests/unit/ats-fallback.test.js", "to": "ats-service/src/scoring/fallback.js"}, {"arrows": "to", "color": "#444444", "from": "tests/unit/features.test.js", "to": "ai-service/src/utils/jsonHelper.js"}, {"arrows": "to", "color": "#444444", "from": "tests/unit/features.test.js", "to": "resume-generator/src/utils/hashHelper.js"}, {"arrows": "to", "color": "#444444", "from": "tests/unit/features.test.js", "to": "ats-service/src/scoring/fallback.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/src/controllers/resumeController.js", "to": "resume-generator/src/utils/hashHelper.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/src/controllers/resumeController.js", "to": "resume-generator/src/models/MasterProfile.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/src/controllers/resumeController.js", "to": "resume-generator/src/models/ResumeVersion.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/src/controllers/resumeController.js", "to": "resume-generator/src/services/aiService.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/src/controllers/resumeController.js", "to": "resume-generator/src/services/latexService.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/src/middlewares/usageMiddleware.js", "to": "resume-generator/src/models/User.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/src/routes/apiRoutes.js", "to": "resume-generator/src/controllers/resumeController.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/src/routes/apiRoutes.js", "to": "resume-generator/src/middlewares/usageMiddleware.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/src/routes/apiRoutes.js", "to": "resume-generator/src/middlewares/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/src/routes/apiRoutes.js", "to": "resume-generator/src/middlewares/validate.js"}, {"arrows": "to", "color": "#444444", "from": "resume-generator/src/services/aiService.js", "to": "resume-generator/src/services/aiClient.js"}, {"arrows": "to", "color": "#444444", "from": "payment-service/src/controllers/paymentController.js", "to": "payment-service/src/models/User.js"}, {"arrows": "to", "color": "#444444", "from": "payment-service/src/routes/paymentRoutes.js", "to": "payment-service/src/middleware/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "payment-service/src/routes/paymentRoutes.js", "to": "payment-service/src/controllers/paymentController.js"}, {"arrows": "to", "color": "#444444", "from": "interview-service/src/controllers/sessionController.js", "to": "interview-service/src/services/aiInterviewService.js"}, {"arrows": "to", "color": "#444444", "from": "interview-service/src/controllers/sessionController.js", "to": "interview-service/src/models/ResumeVersion.js"}, {"arrows": "to", "color": "#444444", "from": "interview-service/src/controllers/sessionController.js", "to": "interview-service/src/models/InterviewSession.js"}, {"arrows": "to", "color": "#444444", "from": "interview-service/src/routes/interviewRoutes.js", "to": "interview-service/src/middlewares/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "interview-service/src/routes/interviewRoutes.js", "to": "interview-service/src/controllers/sessionController.js"}, {"arrows": "to", "color": "#444444", "from": "interview-service/src/services/aiInterviewService.js", "to": "interview-service/src/services/aiClient.js"}, {"arrows": "to", "color": "#444444", "from": "gateway/src/routes/proxyRoutes.js", "to": "gateway/src/middlewares/rateLimiter.js"}, {"arrows": "to", "color": "#444444", "from": "gateway/src/routes/proxyRoutes.js", "to": "gateway/src/middlewares/authMiddleware.js"}, {"arrows": "to", "color": "#444444", "from": "gateway/src/routes/proxyRoutes.js", "to": "gateway/src/middlewares/subscriptionMiddleware.js"}, {"arrows": "to", "color": "#444444", "from": "gateway/src/routes/proxyRoutes.js", "to": "http-proxy-middleware"}, {"arrows": "to", "color": "#444444", "from": "auth-service/src/controllers/authController.js", "to": "auth-service/src/models/User.js"}, {"arrows": "to", "color": "#444444", "from": "auth-service/src/routes/authRoutes.js", "to": "auth-service/src/middlewares/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "auth-service/src/routes/authRoutes.js", "to": "auth-service/src/controllers/authController.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/controllers/atsController.js", "to": "ats-service/src/ai/aiClient.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/controllers/atsController.js", "to": "ats-service/src/models/ATSResult.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/controllers/atsController.js", "to": "ats-service/src/scoring/workerClient.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/controllers/atsController.js", "to": "ats-service/src/scoring/fallback.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/controllers/parserController.js", "to": "ats-service/src/ai/aiClient.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/controllers/parserController.js", "to": "ats-service/src/scoring/workerClient.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/routes/atsRoutes.js", "to": "multer"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/routes/atsRoutes.js", "to": "ats-service/src/middleware/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/routes/atsRoutes.js", "to": "ats-service/src/controllers/atsController.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/routes/atsRoutes.js", "to": "ats-service/src/controllers/parserController.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/scoring/pdf.worker.js", "to": "pdfjs-dist/legacy/build/pdf.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/scoring/pdf.worker.js", "to": "module"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/scoring/pdfProcessor.js", "to": "pdfjs-dist/legacy/build/pdf.js"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/scoring/pdfProcessor.js", "to": "module"}, {"arrows": "to", "color": "#444444", "from": "ats-service/src/scoring/workerClient.js", "to": "piscina"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/controllers/aiController.js", "to": "ai-service/src/prompts/registry.js"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/controllers/aiController.js", "to": "ai-service/src/utils/cache.js"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/controllers/aiController.js", "to": "ai-service/src/providers/factory.js"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/providers/factory.js", "to": "ai-service/src/providers/groqProvider.js"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/providers/factory.js", "to": "ai-service/src/providers/geminiProvider.js"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/providers/geminiProvider.js", "to": "@google/generative-ai"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/providers/geminiProvider.js", "to": "ai-service/src/utils/jsonHelper.js"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/providers/groqProvider.js", "to": "groq-sdk"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/providers/groqProvider.js", "to": "ai-service/src/utils/jsonHelper.js"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/routes/aiRoutes.js", "to": "ai-service/src/controllers/aiController.js"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/routes/aiRoutes.js", "to": "ai-service/src/middleware/requireInternal.js"}, {"arrows": "to", "color": "#444444", "from": "ai-service/src/utils/cache.js", "to": "node-cache"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": true,
+        "filter": [
+            "physics"
+        ]
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": true,
+        "forceAtlas2Based": {
+            "avoidOverlap": 0,
+            "centralGravity": 0.01,
+            "damping": 0.4,
+            "gravitationalConstant": -50,
+            "springConstant": 0.08,
+            "springLength": 100
+        },
+        "solver": "forceAtlas2Based",
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+                  // if this network requires displaying the configure window,
+                  // put it in its div
+                  options.configure["container"] = document.getElementById("config");
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>
